@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat - FUCOM</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<style>
+body { font-family: 'Inter', sans-serif; background: #f0f2f5; margin: 0; height: 100vh; display: flex; flex-direction: column; }
+header { background: linear-gradient(135deg, #1f6feb, #9b59b6); color: white; padding: 1rem; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+header h4 { margin: 0; }
+#chatContainer { flex: 1; display: flex; flex-direction: column; }
+#messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; background: #e5ddd5; }
+.message { max-width: 70%; padding: 10px 14px; border-radius: 18px; word-wrap: break-word; position: relative; }
+.message.sent { align-self: flex-end; background: #1f6feb; color: white; border-bottom-right-radius: 4px; }
+.message.received { align-self: flex-start; background: rgba(255,255,255,0.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.3); color: #000; border-bottom-left-radius: 4px; }
+.message span.time { font-size: 10px; color: rgba(0,0,0,0.5); margin-left: 5px; vertical-align: bottom; }
+.text-center.date-sep { margin: 12px 0; font-size: 12px; color: #555; text-align: center; }
+.typing-indicator { display: flex; align-items: center; gap: 4px; padding: 8px 12px; background: rgba(255,255,255,0.25); backdrop-filter: blur(8px); border-radius: 15px; width: fit-content; }
+.typing-indicator span { width: 6px; height: 6px; background: #555; border-radius: 50%; display: inline-block; animation: blink 1.4s infinite both; }
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
+#inputArea { display: flex; border-top: 1px solid rgba(255,255,255,0.2); padding: 10px; background: rgba(255,255,255,0.15); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); align-items: flex-end; }
+#msgInput { flex: 1; border-radius: 20px; border: 1px solid rgba(255,255,255,0.3); padding: 10px 15px; resize: none; min-height: 40px; max-height: 120px; overflow-y: auto; font-size: 14px; line-height: 1.4; background: rgba(255,255,255,0.25); color: #000; }
+#msgInput:focus { outline: none; border-color: rgba(255,255,255,0.5); box-shadow: none; }
+#sendBtn { border: none; border-radius: 50%; width: 42px; height: 42px; background: linear-gradient(135deg, #1f6feb, #9b59b6); color: white; font-size: 18px; margin-left: 8px; display: flex; align-items: center; justify-content: center; }
+#sendBtn:hover { opacity: 0.9; }
+</style>
+</head>
+<body>
+
+<header><h4>Chat FUCOM</h4></header>
+<div id="chatContainer">
+  <div id="messages"></div>
+  <div id="inputArea">
+    <textarea id="msgInput" placeholder="Digite sua mensagem..."></textarea>
+    <button id="sendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<script>
+// Pega idCliente da URL
+const params = new URLSearchParams(window.location.search);
+const idCliente = params.get('idCliente');
+if(!idCliente){ alert("ID de cliente não informado"); window.location.href = "index.html"; }
+
+// Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyCyNmlFkDqpi3KCEzF3paFxt_X4m77UZ_k",
+  authDomain: "fucom-eac38.firebaseapp.com",
+  databaseURL: "https://fucom-eac38-default-rtdb.firebaseio.com",
+  projectId: "fucom-eac38",
+  storageBucket: "fucom-eac38.firebasestorage.app",
+  messagingSenderId: "24715800138",
+  appId: "1:24715800138:web:5dff544bbd5adf583180b3",
+  measurementId: "G-F7PMLEELKB"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Elementos
+const msgInput = document.getElementById('msgInput');
+const sendBtn = document.getElementById('sendBtn');
+const messagesDiv = document.getElementById('messages');
+
+// Funções de formatação
+function formatTime(ts){ const d=new Date(ts); return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`; }
+function formatDateLabel(ts){ 
+  const today=new Date(), msgDate=new Date(ts); 
+  if(today.toDateString()===msgDate.toDateString()) return 'Hoje';
+  const yesterday=new Date(); yesterday.setDate(today.getDate()-1);
+  if(yesterday.toDateString()===msgDate.toDateString()) return 'Ontem';
+  return msgDate.toLocaleDateString();
+}
+
+// Scroll
+function scrollBottom(){ messagesDiv.scrollTop = messagesDiv.scrollHeight; }
+
+// Enviar mensagem
+function sendMessage(){
+  const text = msgInput.value.trim();
+  if(!text) return;
+  db.ref('chat/'+idCliente).push({ text, sender:'cliente', timestamp:Date.now() });
+  msgInput.value=''; msgInput.style.height='40px';
+  db.ref('typing/'+idCliente).set(false);
+}
+
+// Ajusta altura do textarea
+msgInput.addEventListener('input', () => {
+  db.ref('typing/' + idCliente).set(true);
+  clearTimeout(window.typingTimeout);
+  window.typingTimeout = setTimeout(() => { db.ref('typing/' + idCliente).set(false); }, 2000);
+  msgInput.style.height='auto';
+  msgInput.style.height=Math.min(msgInput.scrollHeight,120)+'px';
+});
+
+sendBtn.onclick = sendMessage;
+msgInput.addEventListener('keydown', e => { if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendMessage(); } });
+
+// Receber mensagens e separar por dia
+let lastMsgDate='';
+db.ref('chat/'+idCliente).on('child_added', snap=>{
+  const msg = snap.val();
+  const msgDate = new Date(msg.timestamp).toDateString();
+  if(lastMsgDate!==msgDate){
+    const dateDiv = document.createElement('div');
+    dateDiv.className='text-center date-sep';
+    dateDiv.textContent=formatDateLabel(msg.timestamp);
+    messagesDiv.appendChild(dateDiv);
+    lastMsgDate = msgDate;
+  }
+  const div=document.createElement('div');
+  div.className='message '+(msg.sender==='cliente'?'sent':'received');
+  div.textContent=msg.text;
+  const timeSpan=document.createElement('span');
+  timeSpan.className='time';
+  timeSpan.textContent=formatTime(msg.timestamp);
+  div.appendChild(timeSpan);
+  messagesDiv.appendChild(div);
+  scrollBottom();
+
+  // Notificação título se admin enviar
+  if(msg.sender==='admin') document.title='🔴 Nova mensagem!';
+});
+
+// Indicador de digitação do admin
+db.ref('typing/'+idCliente+'_admin').on('value', snap=>{
+  const isTyping = snap.val();
+  let typingEl=document.getElementById('typingIndicator');
+  if(isTyping){
+    if(!typingEl){
+      typingEl=document.createElement('div');
+      typingEl.id='typingIndicator';
+      typingEl.className='typing-indicator';
+      typingEl.innerHTML='<span></span><span></span><span></span>';
+      messagesDiv.appendChild(typingEl);
+      scrollBottom();
+    }
+  } else if(typingEl){ typingEl.remove(); }
+});
+</script>
+</body>
+</html>
