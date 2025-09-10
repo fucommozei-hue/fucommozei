@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resumo - FACOM</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  /* Status */
+  .status-pendente { color: #d97706; font-weight: bold; } /* Laranja */
+  .status-aprovado { color: #15803d; font-weight: bold; } /* Verde */
+  .status-rejeitado { color: #b91c1c; font-weight: bold; } /* Vermelho */
+
+  /* Layout geral */
+  body {
+    background: linear-gradient(135deg, #fdf6e3, #fef9c3);
+    font-family: 'Inter', sans-serif;
+  }
+  header {
+    background: linear-gradient(135deg, #1f6feb, #9b59b6);
+    color: white;
+    padding: 1rem;
+    border-radius: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+  header img {
+    height: 50px;
+    border-radius: 6px;
+  }
+  .card-resumo {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .cronometro {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1f2937;
+  }
+</style>
+</head>
+<body class="p-3">
+
+<header class="justify-content-between">
+  <div class="d-flex align-items-center gap-2">
+    <img src="facom.jpg" alt="FACOM Logo">
+    <div>
+      <h2 class="mb-0">FACOM</h2>
+      <small id="subtitulo"></small>
+    </div>
+  </div>
+  <div id="avisoIdCliente" style="display:none;" class="alert alert-warning border-2 p-2 m-0" role="alert">
+    <h6 class="mb-1">🎉 Bem-vindo(a)!</h6>
+    <p class="mb-1">O seu <strong>ID de Cliente</strong> é:</p>
+    <div class="d-flex align-items-center gap-2">
+      <div class="p-1 bg-light border rounded text-center fw-bold flex-grow-1" id="campoIdCliente"></div>
+      <button id="btnCopiarId" class="btn btn-outline-primary btn-sm">Copiar</button>
+    </div>
+    <p class="mt-1 mb-0"><strong>Guarde este número</strong> para acessar seu histórico e novos empréstimos.</p>
+  </div>
+</header>
+
+<div id="conteudo"></div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const idContrato = params.get('idContrato');
+const idCliente = params.get('idCliente');
+
+// Função para gerar classe de status
+function classeStatus(status) {
+  return 'status-' + status.trim().toLowerCase();
+}
+
+// Aviso de ID para novo registro
+if (idCliente && !idContrato) {
+  document.getElementById('avisoIdCliente').style.display = 'block';
+  document.getElementById('campoIdCliente').textContent = idCliente;
+  document.getElementById('btnCopiarId').addEventListener('click', () => {
+    navigator.clipboard.writeText(idCliente).then(() => {
+      const btn = document.getElementById('btnCopiarId');
+      btn.textContent = 'Copiado!';
+      btn.classList.remove('btn-outline-primary');
+      btn.classList.add('btn-success');
+      setTimeout(() => {
+        btn.textContent = 'Copiar';
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-outline-primary');
+      }, 2000);
+    });
+  });
+}
+
+fetch('dados.json')
+  .then(res => res.json())
+  .then(data => {
+    if (idContrato) {
+      mostrarContrato(data.find(c => c.idContrato === idContrato));
+    } else if (idCliente) {
+      mostrarListaCliente(data.filter(c => c.idCliente === idCliente));
+    } else {
+      document.getElementById('conteudo').innerHTML = '<p>Nenhum parâmetro fornecido.</p>';
+    }
+  });
+
+function mostrarContrato(contrato) {
+  if (!contrato) {
+    document.getElementById('conteudo').innerHTML = '<p>Contrato não encontrado.</p>';
+    return;
+  }
+  document.getElementById('subtitulo').textContent = 'Resumo do Empréstimo';
+  document.getElementById('conteudo').innerHTML = `
+    <div class="card-resumo">
+      <h4>${contrato.nome}</h4>
+      <p><strong>Status:</strong> <span class="${classeStatus(contrato.status)}">${contrato.status}</span></p>
+      <p><strong>Valor:</strong> ${contrato.valor}</p>
+      <p><strong>Juros:</strong> ${contrato.juros}</p>
+      <p><strong>Total a pagar:</strong> ${contrato.total}</p>
+      <p><strong>Data de emissão:</strong> ${contrato.data}</p>
+      <p><a href="${contrato.pdf}" target="_blank" class="btn btn-primary btn-sm">Ver PDF do Contrato</a></p>
+    </div>
+    ${contrato.status.trim() === 'Aprovado' ? `
+    <div class="card-resumo">
+      <h5>Cronograma de Pagamento</h5>
+      <p class="cronometro">Tempo restante: <span id="tempoRestante"></span></p>
+      <button id="btnPagar" class="btn btn-success">Pagar</button>
+    </div>` : ''}
+  `;
+  if (contrato.status.trim() === 'Aprovado') iniciarCronometro();
+}
+
+function mostrarListaCliente(contratos) {
+  if (!contratos.length) {
+    document.getElementById('conteudo').innerHTML = '<p>Nenhum contrato encontrado para este cliente.</p>';
+    return;
+  }
+  document.getElementById('subtitulo').textContent = 'Histórico de Contratos';
+  const nomeCliente = contratos[0].nome;
+  let html = `<h4>${nomeCliente}</h4><div class="card-resumo"><table class="table table-bordered table-sm">
+    <thead><tr><th>#</th><th>Data</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody>`;
+  contratos.forEach((c, i) => {
+    html += `<tr>
+      <td>${i+1}</td>
+      <td>${c.data}</td>
+      <td>${c.total}</td>
+      <td class="${classeStatus(c.status)}">${c.status}</td>
+      <td>
+        <a href="resumo.html?idContrato=${c.idContrato}" class="btn btn-sm btn-info">Ver Resumo</a>
+        <a href="${c.pdf}" target="_blank" class="btn btn-sm btn-primary">Ver PDF</a>
+      </td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  document.getElementById('conteudo').innerHTML = html;
+}
+
+function iniciarCronometro() {
+  const fim = new Date();
+  fim.setMonth(fim.getMonth() + 1);
+  function atualizar() {
+    const agora = new Date();
+    const diff = fim - agora;
+    if (diff <= 0) {
+      document.getElementById('tempoRestante').textContent = 'Prazo encerrado';
+      return;
+    }
+    const dias = Math.floor(diff / (1000*60*60*24));
+    const horas = Math.floor((diff / (1000*60*60)) % 24);
+    const minutos = Math.floor((diff / (1000*60)) % 60);
+    document.getElementById('tempoRestante').textContent = `${dias}d ${horas}h ${minutos}m`;
+    requestAnimationFrame(atualizar);
+  }
+  atualizar();
+}
+</script>
+
+</body>
+</html>

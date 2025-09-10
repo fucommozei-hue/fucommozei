@@ -1,0 +1,154 @@
+ 
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <title>Lista de Contratos FUCOM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+
+  <style>
+    .status-pendente { color: #d97706; font-weight: bold; } /* Laranja */
+    .status-aprovado { color: #15803d; font-weight: bold; } /* Verde */
+    .status-rejeitado { color: #b91c1c; font-weight: bold; } /* Vermelho */
+    .status-pagamento-pendente { color: #0d6efd; font-weight: bold; } /* Azul */
+    .status-pago { color: #6610f2; font-weight: bold; } /* Roxo */
+
+    /* Ícone de chat flutuante */
+    #chatIcon {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #1f6feb, #9b59b6);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      cursor: pointer;
+      z-index: 9999;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #chatIcon:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+  </style>
+</head>
+<body class="p-4">
+  <h1 class="mb-4">Contratos FUCOM MOZ, E.I</h1>
+
+  <table class="table table-bordered table-striped" id="tabela">
+    <thead class="table-dark">
+      <tr>
+        <th>#</th>
+        <th>Nome</th>
+        <th>Telefone</th>
+        <th>Valor</th>
+        <th>Status</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- Ícone de chat flutuante -->
+  <a href="admin.html" id="chatIcon" title="Abrir Chat">
+    <i class="fa-solid fa-comments"></i>
+  </a>
+
+<script>
+let contratos = [];
+
+async function carregarContratos() {
+  try {
+    const res = await fetch('dados.json');
+    contratos = await res.json();
+    renderTabela();
+  } catch (err) {
+    console.error(err);
+    Swal.fire("Erro", "Falha ao carregar contratos", "error");
+  }
+}
+
+function renderTabela() {
+  const tbody = document.querySelector('#tabela tbody');
+  tbody.innerHTML = '';
+
+  contratos.forEach((item, index) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${item.nome ?? "-"}</td>
+      <td>${item.telefone ?? "-"}</td>
+      <td>${item.total ?? "-"}</td>
+      <td class="status-${item.status.toLowerCase().replace(/\s+/g,'-')}">${item.status}</td>
+      <td>
+        <a href="consulta.html?idCliente=${item.idCliente}" class="btn btn-sm btn-info">Histórico</a>
+        ${item.pdf ? `<a href="${item.pdf}" target="_blank" class="btn btn-sm btn-primary">Ver PDF</a>` : ''}
+        ${item.status === 'Pendente' ? `
+          <button class="btn btn-sm btn-success" onclick="alterarStatus('${item.idContrato}','Aprovado')">Aprovar</button>
+          <button class="btn btn-sm btn-danger" onclick="alterarStatus('${item.idContrato}','Rejeitado')">Rejeitar</button>
+        ` : ''}
+        ${item.status === 'Pagamento Pendente' ? `
+          <button class="btn btn-sm btn-warning" onclick="alterarStatus('${item.idContrato}','Pago')">Confirmar Pagamento</button>
+        ` : ''}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+async function alterarStatus(idContrato, novoStatus) {
+  contratos = contratos.map(c => {
+    if (c.idContrato === idContrato) {
+      c.status = novoStatus;
+      if (novoStatus === 'Aprovado') {
+        const agora = new Date();
+        const dia = String(agora.getDate()).padStart(2,'0');
+        const mes = String(agora.getMonth()+1).padStart(2,'0');
+        const ano = agora.getFullYear();
+        const hora = String(agora.getHours()).padStart(2,'0');
+        const minuto = String(agora.getMinutes()).padStart(2,'0');
+        c.dataAprovacao = `${dia}/${mes}/${ano} ${hora}:${minuto}`;
+      } else {
+        delete c.dataAprovacao;
+      }
+    }
+    return c;
+  });
+
+  try {
+    const res = await fetch('salvar_json.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ atualizar: true, dados: contratos })
+    });
+    const result = await res.json();
+
+    if (result.success) {
+      Swal.fire("Sucesso", `Contrato atualizado para: ${novoStatus}`, "success");
+      renderTabela(); // atualiza sem reload
+    } else {
+      Swal.fire("Erro", result.msg || "Erro ao atualizar status", "error");
+    }
+  } catch (err) {
+    console.error(err);
+    Swal.fire("Erro", "Falha na comunicação com o servidor", "error");
+  }
+}
+
+carregarContratos();
+</script>
+</body>
+</html>

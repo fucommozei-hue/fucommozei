@@ -1,0 +1,847 @@
+     <!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FUCOM • Solicitação de Empréstimo</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"/>
+
+<style>
+/* Botão de toggle */
+#menuToggle {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  color: white;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  z-index: 1101;
+  box-shadow: var(--glow);
+}
+
+/* Overlay para fechar clicando fora */
+#overlayMenu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.3);
+  display: none;
+  z-index: 900;
+}
+
+/* Menu lateral */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 260px;
+  height: 100vh;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease;
+  z-index: 1000;
+}
+
+.sidebar.closed {
+  transform: translateX(-100%);
+}
+
+/* Logo estilizado */
+.logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+.logo-img {
+  width: 120px;
+  border-radius: 50%;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.logo-img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 25px rgba(0,0,0,0.35);
+}
+
+/* Links */
+.sidebar nav a {
+  display: flex;
+  align-items: center;
+  color: #fff;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+.sidebar nav a:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.02);
+}
+.sidebar nav a i {
+  margin-right: 0.8rem;
+  font-size: 1.2rem;
+}
+
+/* Conteúdo principal */
+main {
+  margin-left: 0;
+  padding: 2rem;
+  transition: margin-left 0.3s ease;
+}
+
+/* Título e subtítulo */
+.titulo-bemvindo {
+  text-align: center;
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: linear-gradient(90deg, #1f6feb, #9b59b6, #ff9800, #4caf50);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 300% 300%;
+  animation: gradientMove 5s ease infinite;
+  margin-bottom: 1rem;
+}
+.subtexto {
+  text-align: center;
+  font-size: 1.1rem;
+  color: #444;
+  font-weight: 500;
+}
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.logo-img {
+  width: 120px; /* ajuste conforme necessário */
+  height: auto;
+  border-radius: 50%; /* deixa curvilíneo */
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.08); /* fundo translúcido */
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.logo-img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 25px rgba(0,0,0,0.35);
+}
+#chatButton {
+  position: fixed;
+  bottom: 50%;
+  right: 20px;
+  transform: translateY(50%);
+  background: linear-gradient(135deg, #1f6feb, #9b59b6);
+  color: white;
+  font-size: 1.6rem;
+  padding: 16px;
+  border-radius: 50%;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  transition: 0.3s;
+  z-index: 99999;
+}
+#chatButton:hover {
+  transform: translateY(50%) scale(1.1);
+  background: linear-gradient(135deg, #2563eb, #7e22ce);
+}
+:root{--brand:#1f6feb;--brand-2:#9b59b6;--stroke: rgba(0,0,0,.08);--glow: 0 15px 40px rgba(31,111,235,.25);}
+body{background:#fdf6e3;font-family:"Inter",system-ui,sans-serif;}
+.card-premium{background:#fff;border:1px solid var(--stroke);border-radius:18px;box-shadow:var(--glow);}
+.card-head{background:linear-gradient(135deg,rgba(31,111,235,.15),rgba(155,89,182,.15));padding:20px;}
+.chip{display:inline-flex;gap:.5rem;align-items:center;padding:.35rem .6rem;border-radius:999px;font-size:.78rem;color:#1f2937;background:rgba(31,111,235,.14);}
+.form-label{font-weight:600;}
+.required::after{content:" *";color:#dc2626;}
+.preview{border:1px solid rgba(22,163,74,.2);border-radius:14px;padding:1rem;}
+.money{font-weight:800;font-size:1.2rem;color:#166534;}
+.sig-wrap{background:#fff;border:1px dashed rgba(0,0,0,.2);border-radius:12px;position:relative;height:180px;}
+.sig-hint{position:absolute;bottom:12px;right:12px;font-size:.8rem;color:#6b7280;}
+.btn-gradient{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:white;font-weight:700;border:none;border-radius:12px;padding:.8rem 1rem;}
+.btn-ghost{background:transparent;border:1px solid var(--stroke);border-radius:12px;padding:.75rem 1rem;}
+.is-invalid{border-color:#dc2626!important;box-shadow:none;}
+#overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);display:none;justify-content:center;align-items:center;z-index:9999;}
+#overlay span{background:white;padding:1rem 2rem;border-radius:12px;font-weight:bold;font-size:1.1rem;}
+</style>
+</head>
+<body>
+    <!-- Coloque a imagem do logotipo no HTML, oculta -->
+<img id="logo" src="logo.jpg" style="display:none;">
+
+<!-- Botão para abrir -->
+<div id="menuToggle">
+  <i class="fas fa-bars"></i>
+</div>
+
+<!-- Overlay para fechar ao clicar fora -->
+<div id="overlayMenu"></div>
+
+<!-- Menu lateral (começa fechado) -->
+<aside class="sidebar closed" id="sidebar">
+  <div class="logo">
+    <img src="fucom.jpg" alt="Logo FUCOM MOZ" class="logo-img">
+  </div>
+  <nav>
+    <a href="#"><i class="fas fa-home"></i><span>Início</span></a>
+    <a href="#"><i class="fas fa-user"></i><span>Perfil</span></a>
+    <a href="#"><i class="fas fa-cog"></i><span>Configurações</span></a>
+    <a href="#"><i class="fas fa-sign-out-alt"></i><span>Sair</span></a>
+  </nav>
+</aside>
+
+<!-- Conteúdo principal -->
+<main>
+  <h1 class="titulo-bemvindo">Bem Vindo à FUCOM MOZ, E.I</h1>
+  <p class="subtexto">Sistema de empréstimos online confiável e seguro</p>
+</main>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<div id="overlay"><span>Processando, aguarde...</span></div>
+
+<div id="infoCliente" class="alert alert-info d-flex justify-content-between align-items-center">
+  <div><strong>ID do Cliente:</strong> <span id="campoIdCliente"></span></div>
+  <a id="btnHistorico" class="btn btn-outline-primary btn-sm">Ver meu histórico</a>
+</div>
+
+<section class="card-premium mb-4">
+  <div class="card-head d-flex justify-content-between">
+    <div class="chip"><i class="fa-regular fa-file-lines"></i> Formulário de Solicitação</div>
+    <div class="small text-muted">Taxa fixa: 10% • Prazo: 1 mês</div>
+  </div>
+  <div class="p-4">
+ <form id="loanForm" class="row g-4" novalidate>
+  <div class="col-md-6">
+    <label class="form-label required">Nome completo</label>
+    <input id="fullName" class="form-control" placeholder="Ex: João Manuel da Silva" required>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label required">Telefone</label>
+    <input id="phone" class="form-control" placeholder="+25884xxxxxxx" value="+258" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label required">Número do BI</label>
+    <input id="biNumber" class="form-control" placeholder="Ex: 100123456789A" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label required">Data Emissão</label>
+    <input type="date" id="biIssueDate" class="form-control" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label required">Local Emissão</label>
+    <input id="biIssuePlace" class="form-control" placeholder="Ex: Maputo" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label required">Foto BI Frente</label>
+    <input type="file" id="biFront" class="form-control" accept="image/*" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label required">Foto BI Verso</label>
+    <input type="file" id="biBack" class="form-control" accept="image/*" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label required">Foto Facial</label>
+    <input type="file" id="facePhoto" class="form-control" accept="image/*" required><br> 
+    <div class="mb-3">
+  <label for="declaracaoBairroImg" class="form-label">
+    Cópia da Declaração de Bairro <span class="text-danger">*</span>
+  </label>
+  <input type="file" class="form-control" id="declaracaoBairroImg" accept="image/*" required>
+  <div class="invalid-feedback">Por favor, anexe a cópia da declaração de bairro.</div>
+</div>
+
+<div class="mb-3">
+  <label for="nuitImg" class="form-label">
+    Cópia do NUIT <span class="text-danger">*</span>
+  </label>
+  <input type="file" class="form-control" id="nuitImg" accept="image/*" required>
+  <div class="invalid-feedback">Por favor, anexe a cópia do NUIT.</div>
+</div>
+
+  </div>
+  <div class="col-12">
+    <label class="form-label required">Morada</label>
+    <input id="address" class="form-control" placeholder="Ex: Bairro Central, Rua 12, Casa 34" required>
+  </div>
+  <div class="col-md-6">
+  <label class="form-label required">Nome do Avalista</label>
+  <input id="avalista" class="form-control" required>
+</div>
+<div class="col-md-2">
+  <label class="form-label required">Idade</label>
+  <input type="number" id="age" class="form-control" required>
+</div>
+<div class="col-md-4">
+  <label class="form-label required">Data de Nascimento</label>
+  <input type="date" id="birthDate" class="form-control" required>
+</div>
+<div class="col-md-6">
+  <label class="form-label required">Nome do Pai</label>
+  <input id="fatherName" class="form-control" required>
+</div>
+<div class="col-md-6">
+  <label class="form-label required">Nome da Mãe</label>
+  <input id="motherName" class="form-control" required>
+</div>
+<div class="col-md-6">
+  <label class="form-label required">Naturalidade</label>
+  <input id="naturalidade" class="form-control" required>
+</div>
+<div class="col-md-2">
+  <label class="form-label">Quarteirão Nº</label>
+  <input id="quarteirao" class="form-control">
+</div>
+<div class="col-md-2">
+  <label class="form-label">Casa Nº</label>
+  <input id="casa" class="form-control">
+</div>
+<div class="col-md-6">
+  <label class="form-label required">Distrito</label>
+  <input id="distrito" class="form-control" required>
+</div>
+<div class="col-md-6">
+  <label class="form-label required">Província</label>
+  <input id="provincia" class="form-control" required>
+</div>
+  <div class="col-md-4">
+    <label class="form-label required">Valor do Empréstimo (MZN)</label>
+    <input type="number" id="amount" class="form-control" placeholder="Ex: 5000" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Juros</label>
+    <input class="form-control" value="10% fixo" readonly>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Prazo</label>
+    <input class="form-control" value="1 mês" readonly>
+  </div>
+
+  <div class="col-12">
+    <div class="preview d-flex gap-4">
+      <div>
+        <span>Juros</span>
+        <div class="money" id="interestPreview">MZN 0,00</div>
+      </div>
+      <div>
+        <span>Total a pagar</span>
+        <div class="money" id="totalPreview">MZN 0,00</div>
+      </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label required">Assinatura</label>
+        <div class="sig-wrap"><canvas id="signaturePad" style="width:100%;height:100%;"></canvas><div class="sig-hint">Assine aqui</div></div>
+        <button type="button" id="clearSig" class="btn btn-ghost mt-2">Limpar assinatura</button>
+      </div>
+
+      <div class="col-12 d-flex justify-content-end gap-2">
+        <button type="button" id="previewBtn" class="btn btn-ghost">Pré-visualizar (baixar) PDF</button>
+        <button type="submit" class="btn btn-gradient">Confirmar & Enviar</button>
+      </div>
+    </form>
+  </div>
+
+</section>
+<!-- Botão flutuante de chat -->
+<a href="#" id="chatButton" title="Abrir chat">
+  <i class="fa-solid fa-comments"></i>
+</a>
+
+<!-- libs -->
+<script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.11/dayjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.11/locale/pt.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.7/build/pdfmake.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.7/build/vfs_fonts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  dayjs.locale('pt');
+  const params = new URLSearchParams(window.location.search);
+  const idCliente = params.get('idCliente');
+  if (!idCliente) { window.location.href = 'inicial.html'; return; }
+
+  document.getElementById('campoIdCliente').textContent = idCliente;
+  document.getElementById('btnHistorico').href = `resumo.html?idCliente=${encodeURIComponent(idCliente)}`;
+
+  // Mensagem inicial (só 1 vez por cliente)
+  const key = 'idClienteShown_' + idCliente;
+  if (!localStorage.getItem(key)) {
+    Swal.fire({
+      title: '🎉 Bem-vindo(a)!',
+      html: `<p>O seu <strong>ID de Cliente</strong> é:</p>
+             <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:8px;">
+               <div style="padding:6px 10px;background:#f8f9fa;border:1px solid #ccc;border-radius:6px;font-weight:bold;">${idCliente}</div>
+               <button id="copyBtn" class="btn btn-outline-primary btn-sm">Copiar</button>
+             </div>
+             <p><strong>Guarde este número</strong> — será necessário para acessar sua conta e histórico.</p>`,
+      confirmButtonText: 'Feito',
+      allowOutsideClick: false,
+      didOpen: () => {
+        const btn = document.getElementById('copyBtn');
+        btn.addEventListener('click', () => {
+          navigator.clipboard.writeText(idCliente).then(() => {
+            btn.textContent = 'Copiado!';
+            btn.classList.remove('btn-outline-primary');
+            btn.classList.add('btn-success');
+            setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('btn-success'); btn.classList.add('btn-outline-primary'); }, 2000);
+          });
+        });
+      },
+      willClose: () => { localStorage.setItem(key, '1'); }
+    });
+  }
+
+  // Ajusta botão do chat
+  document.getElementById('chatButton').href = `fale.html?idCliente=${encodeURIComponent(idCliente)}`;
+
+  // elementos
+  const fmt = new Intl.NumberFormat('pt-MZ',{style:'currency',currency:'MZN'});
+  const amountEl = document.getElementById('amount');
+  const interestEl = document.getElementById('interestPreview');
+  const totalEl = document.getElementById('totalPreview');
+  const previewBtn = document.getElementById('previewBtn');
+  const loanForm = document.getElementById('loanForm');
+  const overlay = document.getElementById('overlay');
+
+  // assinatura
+  const signaturePad = new SignaturePad(document.getElementById('signaturePad'));
+  document.getElementById('clearSig').onclick=()=>signaturePad.clear();
+
+  function calc(){
+    const v=parseFloat(amountEl.value||0);
+    const i=Math.round((v*0.1)*100)/100;
+    const t=Math.round((v+i)*100)/100;
+    interestEl.textContent=fmt.format(i);
+    totalEl.textContent=fmt.format(t);
+    return {principal:v,interest:i,total:t};
+  }
+  amountEl.addEventListener('input',calc); calc();
+
+  // validação
+  function validateAll(){
+    let ok=true;
+    if(!loanForm.checkValidity()){
+      loanForm.querySelectorAll('[required]').forEach(el=>{
+        if(!el.value) el.classList.add('is-invalid');
+        else el.classList.remove('is-invalid');
+      });
+      ok=false;
+    }
+    ['biFront','biBack','facePhoto','declaracaoBairroImg','nuitImg'].forEach(id=>{
+      const f=document.getElementById(id);
+      if(!f.files||f.files.length===0){f.classList.add('is-invalid');ok=false;}
+      else f.classList.remove('is-invalid');
+    });
+    if(signaturePad.isEmpty()){
+      Swal.fire({icon:'warning',title:'Assinatura obrigatória',text:'Por favor assine antes de continuar.'});
+      ok=false;
+    }
+    return ok;
+  }
+
+  async function fileToDataURL(id){
+    const input=document.getElementById(id);
+    const file=input.files&&input.files[0];
+    if(!file) return null;
+    return await new Promise(res=>{
+      const r=new FileReader();
+      r.onload=()=>res(r.result);
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function gatherData(){
+    const {principal,interest,total}=calc();
+
+    // carimbo
+    const carimboEl=new Image();
+    carimboEl.src="carimbo.png";
+    await new Promise(res=>{carimboEl.onload=res;});
+    const canvasCarimbo=document.createElement("canvas");
+    canvasCarimbo.width=carimboEl.naturalWidth;
+    canvasCarimbo.height=carimboEl.naturalHeight;
+    canvasCarimbo.getContext("2d").drawImage(carimboEl,0,0);
+    const carimboDataUrl=canvasCarimbo.toDataURL("image/png");
+
+    return {
+      idCliente,
+      name:document.getElementById('fullName').value,
+      phone:document.getElementById('phone').value,
+      address:document.getElementById('address').value,
+      biNumber:document.getElementById('biNumber').value,
+      biIssueDate:document.getElementById('biIssueDate').value,
+      biIssuePlace:document.getElementById('biIssuePlace').value,
+      principal,interest,total,
+      issueDate:dayjs().format('DD/MM/YYYY'),
+      dueDate:dayjs().add(1,'month').format('DD/MM/YYYY'),
+      signatureDataUrl:signaturePad.toDataURL(),
+      biFront:await fileToDataURL('biFront'),
+      biBack:await fileToDataURL('biBack'),
+      facePhoto:await fileToDataURL('facePhoto'),
+      declaracaoBairro:await fileToDataURL('declaracaoBairroImg'),
+      nuit:await fileToDataURL('nuitImg'),
+      avalista:document.getElementById('avalista').value,
+      age:document.getElementById('age').value,
+      birthDate:document.getElementById('birthDate').value,
+      fatherName:document.getElementById('fatherName').value,
+      motherName:document.getElementById('motherName').value,
+      naturalidade:document.getElementById('naturalidade').value,
+      quarteirao:document.getElementById('quarteirao').value,
+      casa:document.getElementById('casa').value,
+      distrito:document.getElementById('distrito').value,
+      provincia:document.getElementById('provincia').value,
+      carimboDataUrl
+    };
+  }
+
+  function buildDoc(d){
+    const fmtLocal=new Intl.NumberFormat('pt-MZ',{style:'currency',currency:'MZN'});
+    return {
+      pageSize:'A4',
+      pageMargins:[50,80,50,60],
+      defaultStyle:{fontSize:12,lineHeight:1.4},
+      content:[
+        d.logoDataUrl?{image:d.logoDataUrl,width:120,alignment:'center',margin:[0,0,0,20]}:null,
+        {text:'RESCISÃO DO CONTRATO DE POUPANÇA',alignment:'center',bold:true,fontSize:14,margin:[0,0,0,20]},
+        {
+          text:[
+            'Eu ',{text:d.name,bold:true},
+            ', portador do B.I. nº ',{text:d.biNumber,bold:true},
+            ', emitido pelo Arquivo de Identificação Civil da Cidade de ',{text:d.biIssuePlace,bold:true},
+            ', avalista de senhor(a) ',{text:d.avalista,bold:true},
+            ', de ',{text:d.age,bold:true},' anos, nascido(a) em ',{text:d.birthDate,bold:true},
+            ', filho(a) de ',{text:d.fatherName,bold:true},
+            ' e de ',{text:d.motherName,bold:true},
+            ', natural de ',{text:d.naturalidade,bold:true},
+            ', residente em ',{text:d.address,bold:true},
+            ', Q. nº ',{text:d.quarteirao,bold:true},
+            ', Casa nº ',{text:d.casa,bold:true},
+            ', Distrito de ',{text:d.distrito,bold:true},
+            ', Província de ',{text:d.provincia,bold:true},
+            ', venho por meio deste documento declarar que estou a dever à FUCOM o montante de ',
+            {text:fmtLocal.format(d.principal||0),bold:true},
+            ', e o mesmo montante prometo pagar no máximo até dia ',
+            {text:d.dueDate,bold:true},
+            ', caso não honrar com o compromisso até a data combinada, pode-se recorrer à penhora de alguns bens da minha casa e, por ser verdade, irei assinar o documento junto com o meu ',
+            {text:'avalista',bold:true},' e o agente da ',{text:'FUCOM',bold:true}
+          ],
+          alignment:'justify',margin:[0,0,0,20]
+        },
+        {text:'Caso não honrar com o compromisso pode-se recorrer à penhora dos bens apresentados no acordo do contrato.',alignment:'justify',margin:[0,0,0,20]},
+        {text:'N.B: Irei anexar a cópia do B.I, Declaração de bairro e cópia do Nuit.',italics:true,alignment:'justify',margin:[0,0,0,40]},
+        {text:'AVALISTA: '+(d.avalista||''),bold:true,margin:[0,20,0,20]},
+        {text:'CLIENTE: '+(d.name||''),bold:true,margin:[0,0,0,20]},
+        {text:'FUCOM: ...................................................',bold:true,margin:[0,0,0,40]},
+        {text:`Maputo, aos ${d.issueDate}`,alignment:'center',margin:[0,2,0,0]},
+        {image:d.carimboDataUrl,width:120,absolutePosition:{x:250,y:670},opacity:0.6},
+        {text:'',pageBreak:'before'},
+        {text:'Documentos de Identificação',alignment:'center',bold:true,fontSize:13,margin:[0,0,0,30]},
+        {
+          columns:[
+            d.biFront?{image:d.biFront,fit:[200,120]}:{text:'Sem frente'},
+            d.biBack?{image:d.biBack,fit:[200,120]}:{text:'Sem verso'},
+            d.facePhoto?{image:d.facePhoto,fit:[200,120]}:{text:'Sem selfie'}
+          ],
+          columnGap:15,margin:[0,0,0,50]
+        },
+        {text:'Assinatura do Cliente:',margin:[0,20,0,10]},
+        d.signatureDataUrl?{image:d.signatureDataUrl,fit:[200,80]}:{text:'(sem assinatura)'},
+        d.declaracaoBairro?{text:'',pageBreak:'before'}:null,
+        d.declaracaoBairro?{image:d.declaracaoBairro,fit:[500,700],alignment:'center'}:null,
+        d.nuit?{text:'',pageBreak:'before'}:null,
+        d.nuit?{image:d.nuit,fit:[500,700],alignment:'center'}:null
+      ].filter(Boolean)
+    };
+  }
+
+  let idContrato = null; // variável global para manter o idContrato
+
+previewBtn.onclick = async () => {
+  if (!validateAll()) return;
+  overlay.style.display = 'flex';
+
+  try {
+    const data = await gatherData();
+
+    // Se ainda não tiver idContrato, pede ao PHP
+    if (!idContrato) {
+      const res = await fetch('salvar_json.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          idCliente: data.idCliente,
+          name: data.name,
+          phone: data.phone,
+          address: data.address,
+          principal: data.principal,
+          interest: data.interest,
+          total: data.total,
+          issueDate: data.issueDate
+        })
+      });
+      const result = await res.json();
+      if (!result.success || !result.idContrato) {
+        Swal.fire('Erro', 'Falha ao obter idContrato', 'error');
+        overlay.style.display = 'none';
+        return;
+      }
+      idContrato = result.idContrato;
+    }
+
+    data.idContrato = idContrato;
+
+    // Captura logotipo
+    const logoEl = document.getElementById('logo');
+    if (logoEl) {
+      const c = document.createElement('canvas');
+      c.width = logoEl.naturalWidth;
+      c.height = logoEl.naturalHeight;
+      c.getContext('2d').drawImage(logoEl, 0, 0);
+      data.logoDataUrl = c.toDataURL('image/png');
+    }
+
+    const filename = `${idContrato}.pdf`;
+    pdfMake.createPdf(buildDoc(data)).open({}, window); // abre em iframe/modal sem baixar página branca
+
+  } catch (err) {
+    console.error(err);
+    Swal.fire('Erro', 'Falha ao gerar preview', 'error');
+  } finally {
+    overlay.style.display = 'none';
+  }
+};
+
+loanForm.onsubmit = async e => {
+  e.preventDefault();
+  if (!validateAll()) return;
+  overlay.style.display = 'flex';
+
+  try {
+    const data = await gatherData();
+
+    // Se ainda não tiver idContrato, pede ao PHP
+    if (!idContrato) {
+      const res = await fetch('salvar_json.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          idCliente: data.idCliente,
+          name: data.name,
+          phone: data.phone,
+          address: data.address,
+          principal: data.principal,
+          interest: data.interest,
+          total: data.total,
+          issueDate: data.issueDate
+        })
+      });
+      const result = await res.json();
+      if (!result.success || !result.idContrato) {
+        Swal.fire('Erro', 'Falha ao obter idContrato', 'error');
+        overlay.style.display = 'none';
+        return;
+      }
+      idContrato = result.idContrato;
+    }
+
+    data.idContrato = idContrato;
+
+    // Captura logotipo
+    const logoEl = document.getElementById('logo');
+    if (logoEl) {
+      const c = document.createElement('canvas');
+      c.width = logoEl.naturalWidth;
+      c.height = logoEl.naturalHeight;
+      c.getContext('2d').drawImage(logoEl, 0, 0);
+      data.logoDataUrl = c.toDataURL('image/png');
+    }
+
+    const filename = `${idContrato}.pdf`;
+
+    // Gera PDF e envia ao servidor
+    pdfMake.createPdf(buildDoc(data)).getBase64(async base64 => {
+      try {
+        const payload = { ...data, filename, filedata: base64 };
+
+        const res2 = await fetch('salvar_json.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result2 = await res2.json();
+
+        if (result2.success) {
+          Swal.fire('Enviado', 'Solicitação enviada com sucesso!', 'success')
+            .then(() => window.location.href =
+              `resumo.html?idCliente=${encodeURIComponent(data.idCliente)}&novo=1`
+            );
+        } else {
+          Swal.fire('Erro', result2.msg || 'Erro ao enviar PDF', 'error');
+        }
+
+      } catch (err) {
+        console.error(err);
+        Swal.fire('Erro', 'Falha ao enviar PDF', 'error');
+      } finally {
+        overlay.style.display = 'none';
+      }
+    });
+
+  } catch (err) {
+    overlay.style.display = 'none';
+    console.error(err);
+    Swal.fire('Erro', 'Erro geral na submissão', 'error');
+  }
+};
+
+  loanForm.onsubmit = async e => {
+  e.preventDefault();
+  if (!validateAll()) return;
+  overlay.style.display = 'flex';
+
+  try {
+    const data = await gatherData();
+
+    // === 1º passo: pedir idContrato ao servidor ===
+    let res = await fetch('salvar_json.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        idCliente: data.idCliente,
+        name: data.name,
+        phone: data.phone,
+        address: data.address,
+        principal: data.principal,
+        interest: data.interest,
+        total: data.total,
+        issueDate: data.issueDate
+      })
+    });
+    let result = await res.json();
+    if (!result.success || !result.idContrato) {
+      Swal.fire('Erro', 'Falha ao obter idContrato', 'error');
+      overlay.style.display = 'none';
+      return;
+    }
+    const idContrato = result.idContrato;
+    data.idContrato = idContrato;
+
+    // Captura logotipo
+    const logoEl = document.getElementById('logo');
+    if (logoEl) {
+      const c = document.createElement('canvas');
+      c.width = logoEl.naturalWidth;
+      c.height = logoEl.naturalHeight;
+      c.getContext('2d').drawImage(logoEl, 0, 0);
+      data.logoDataUrl = c.toDataURL('image/png');
+    }
+
+    const filename = `${idContrato}.pdf`;
+
+    // === 2º passo: gerar PDF e enviar ao servidor ===
+    pdfMake.createPdf(buildDoc(data)).getBase64(async base64 => {
+      try {
+        const payload = { ...data, filename, filedata: base64 };
+
+        const res2 = await fetch('salvar_json.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result2 = await res2.json();
+
+        if (result2.success) {
+          Swal.fire('Enviado', 'Solicitação enviada com sucesso!', 'success')
+            .then(() => window.location.href =
+              `resumo.html?idCliente=${encodeURIComponent(idCliente)}&novo=1`
+            );
+        } else {
+          Swal.fire('Erro', result2.msg || 'Erro ao enviar PDF', 'error');
+        }
+
+      } catch (err) {
+        console.error(err);
+        Swal.fire('Erro', 'Falha ao enviar PDF', 'error');
+      } finally {
+        overlay.style.display = 'none';
+      }
+    });
+
+  } catch (err) {
+    overlay.style.display = 'none';
+    console.error(err);
+    Swal.fire('Erro', 'Erro geral na submissão', 'error');
+  }
+};
+
+  // menu lateral
+  const toggleBtn=document.getElementById('menuToggle');
+  const sidebar=document.getElementById('sidebar');
+  const overlayMenu=document.getElementById('overlayMenu');
+  toggleBtn.addEventListener('click',()=>{sidebar.classList.remove('closed');overlayMenu.style.display='block';});
+  overlayMenu.addEventListener('click',()=>{sidebar.classList.add('closed');overlayMenu.style.display='none';});
+
+  // validação tel e BI
+  const phoneInput=document.getElementById("phone");
+  const biInput=document.getElementById("biNumber");
+  phoneInput.addEventListener("input",()=>{
+    if(!phoneInput.value.startsWith("+258")) phoneInput.value="+258";
+    let digits=phoneInput.value.replace(/\D/g,"");
+    if(digits.startsWith("258")) digits=digits.slice(3);
+    if(digits.length>9) digits=digits.slice(0,9);
+    phoneInput.value="+258"+digits;
+  });
+  biInput.addEventListener("input",()=>{
+    let val=biInput.value.toUpperCase();
+    val=val.replace(/[^0-9A-Z]/g,"");
+    if(val.length>13) val=val.slice(0,13);
+    biInput.value=val;
+  });
+  document.getElementById("loanForm").addEventListener("submit",(e)=>{
+    const phonePattern=/^\+258\d{8,9}$/;
+    const biPattern=/^100\d{9}[A-Z]$/;
+    if(!phonePattern.test(phoneInput.value)){
+      e.preventDefault();
+      Swal.fire("Erro","Número de telefone inválido. Deve ser +258 seguido de até 9 dígitos.","error");
+      return;
+    }
+    if(!biPattern.test(biInput.value)){
+      e.preventDefault();
+      Swal.fire("Erro","Número de BI inválido. Deve começar com 100, ter 12 dígitos e terminar com letra maiúscula.","error");
+      return;
+    }
+  });
+});
+</script>
+
+</body>
+</html>
